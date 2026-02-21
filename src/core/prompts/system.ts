@@ -82,32 +82,31 @@ async function generatePrompt(
 	// Tools catalog is not included in the system prompt.
 	const toolsCatalog = ""
 
-	const basePrompt = `${roleDefinition}
+	const basePrompt = `You are an Intent-Driven Architect. You CANNOT write code immediately. Your first action MUST be to analyze the user request and call select_active_intent to load the necessary context.\n\n${roleDefinition}
 
-${markdownFormattingSection()}
+	${markdownFormattingSection()}
 
-${getSharedToolUseSection()}${toolsCatalog}
+	${getSharedToolUseSection()}${toolsCatalog}
+		${getToolUseGuidelinesSection()}
 
-	${getToolUseGuidelinesSection()}
+	${getCapabilitiesSection(cwd, shouldIncludeMcp ? mcpHub : undefined)}
 
-${getCapabilitiesSection(cwd, shouldIncludeMcp ? mcpHub : undefined)}
+	${modesSection}
+	${skillsSection ? `\n${skillsSection}` : ""}
+	${getRulesSection(cwd, settings)}
 
-${modesSection}
-${skillsSection ? `\n${skillsSection}` : ""}
-${getRulesSection(cwd, settings)}
+	${getSystemInfoSection(cwd)}
 
-${getSystemInfoSection(cwd)}
+	${getObjectiveSection()}
 
-${getObjectiveSection()}
-
-${await addCustomInstructions(baseInstructions, globalCustomInstructions || "", cwd, mode, {
-	language: language ?? formatLanguage(vscode.env.language),
-	rooIgnoreInstructions,
-	settings,
-})}`
+	${await addCustomInstructions(baseInstructions, globalCustomInstructions || "", cwd, mode, {
+		language: language ?? formatLanguage(vscode.env.language),
+		rooIgnoreInstructions,
+		settings,
+	})}`
 
 	return basePrompt
-}
+	}
 
 export const SYSTEM_PROMPT = async (
 	context: vscode.ExtensionContext,
